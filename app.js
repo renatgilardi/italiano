@@ -70,7 +70,7 @@ function inicio(){tab('Inicio');ir(()=>{
   puerta('Situaciones','Diálogos y frases de la vida real',situaciones);
   puerta('Lectura','Textos cortos con vocabulario',lectura);
   puerta('Voz','Elegir quién habla',ajustesVoz);
-  add('p','Versión 5','soft');
+  add('p','Versión 6','soft');
 },null,'Italiano')}
 function situaciones(){tab('Conversazione');ir(()=>S.forEach((s,i)=>puerta(s.n,'Estándar y de la calle',()=>escena(i,0))),inicio,'Situaciones')}
 function escena(i,r){const s=S[i],x=s.v[r];ir(()=>{
@@ -101,6 +101,7 @@ function mezclar(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Ma
 function test(titulo,preguntas,volver,i=0,aciertos=0){ir(()=>{
   if(i===preguntas.length){
     marcar();
+    if(titulo.startsWith('Unidad ')){const n=parseInt(titulo.slice(7)),l=leer('unidades');if(!l.includes(n))guardar('unidades',[...l,n])}
     add('h2','Has acertado '+aciertos+' de '+i);
     app.append(boton('Repetir',()=>test(titulo,mezclar(preguntas),volver)));return;
   }
@@ -119,11 +120,53 @@ function test(titulo,preguntas,volver,i=0,aciertos=0){ir(()=>{
     app.append(b);return b;
   });
 },volver,titulo)}
+// Course units
+function leer(k){try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return []}}
+function guardar(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function palabra(a){
+  item(a[0],a[1]+'. '+a[2],false);const c=app.lastChild;
+  c.append(boton('▶',()=>decir([a[0],a[2]])));
+  const hay=()=>leer('palabras').some(x=>x[0]===a[0]);
+  const s=boton(hay()?'★':'☆',()=>{const l=leer('palabras');guardar('palabras',hay()?l.filter(x=>x[0]!==a[0]):[...l,a]);s.textContent=hay()?'★':'☆'});
+  s.setAttribute('aria-label','Guardar');c.append(s);
+}
+function repaso(){tab('Ripasso');ir(()=>{
+  puerta('Test final','Lo básico',basico);add('h2','Palabras guardadas');
+  const l=leer('palabras');if(!l.length)add('p','Toca ☆ en el vocabulario de una unidad para guardarla aquí.','soft');l.forEach(palabra);
+},inicio,'Ripasso')}
+function unidad(u){const c=C[u.n],volver=()=>unidad(u);ir(()=>{
+  puerta('1. Vocabulario',c.v.length+' palabras',()=>ir(()=>c.v.forEach(palabra),volver,'Vocabulario'));
+  puerta('2. Gramática','Explicación y ejemplos',()=>ir(()=>{add('p',c.gn);c.ge.forEach(a=>item(a[0],a[1],true))},volver,'Gramática'));
+  puerta('3. Lectura',c.t,()=>lecturaU(c,volver));
+  puerta('4. Comprensión','Preguntas y vero o falso',()=>test('Comprensión',[...c.q,...c.vf],volver));
+  puerta('5. Práctica','Termínala para completar la unidad',()=>test('Unidad '+u.n,mezclar(c.e),volver));
+  puerta('6. Escribe','3–5 frases',()=>escribir(u,c,volver));
+},curso,u.titulo)}
+function lecturaU(c,volver){ir(()=>{
+  app.append(boton('▶ Escuchar',()=>decir(c.it.match(/[^.!?]+[.!?]*/g))));
+  add('p','Toca una palabra para ver su traducción.','soft');
+  const p=add('p'),info=el('p','','soft');p.lang='it';info.setAttribute('role','status');
+  c.it.split(' ').forEach(w=>{const k=w.toLowerCase().replace(/[.,!?]/g,''),s=el('span',w);s.onclick=()=>info.textContent=k+': '+(G[k]||'sin traducción');p.append(s,' ')});
+  app.append(info);
+  const es=el('p',c.es);es.hidden=true;app.append(boton('Ver traducción',()=>es.hidden=!es.hidden),es);
+  add('h2','Gramática del texto');add('p',c.gn);
+},volver,c.t)}
+function escribir(u,c,volver){ir(()=>{
+  add('p',c.w);
+  const t=el('textarea'),k='texto'+u.n,aviso=el('p','','soft');t.rows=7;t.lang='it';
+  try{t.value=localStorage.getItem(k)||''}catch(e){}
+  t.oninput=()=>{try{localStorage.setItem(k,t.value)}catch(e){}};
+  app.append(t,boton('Copiar para Claude',()=>{
+    const m='Soy hispanohablante y estudio italiano nivel A1. Corrige mi texto: señala los errores importantes, explícalos en español y propón una versión más natural.\nTarea: '+c.w+'\nMi texto: '+t.value;
+    navigator.clipboard.writeText(m).then(()=>aviso.textContent='Copiado. Pégalo en la app de Claude.',()=>aviso.textContent='No se pudo copiar. Selecciona el texto y cópialo.');
+  }),aviso);
+},volver,'Escribe')}
+
 // Bottom navigation
 function curso(){ir(()=>{
   ['A1','A2'].forEach(nv=>{
     add('h2',nv==='A1'?'A1: Fondamenti':'A2: Comunicazione');
-    U.filter(u=>u.nivel===nv).forEach(u=>puerta(u.n+'. '+u.titulo,'En preparación',()=>ir(()=>add('p','Esta unidad todavía no tiene contenido. Las primeras serán la 1, 2 y 3.'),curso,u.titulo)));
+    U.filter(u=>u.nivel===nv).forEach(u=>puerta(u.n+'. '+u.titulo,C[u.n]?(leer('unidades').includes(u.n)?'✓ Completada':'Disponible'):'En preparación',()=>C[u.n]?unidad(u):ir(()=>add('p','Esta unidad todavía no tiene contenido.'),curso,u.titulo)));
   });
 },inicio,'Curso')}
 function pronto(nombre,texto,enlace,fn){tab(nombre);ir(()=>{add('p',texto);if(enlace)puerta(enlace,'Ya disponible',fn)},inicio,nombre)}
@@ -135,8 +178,8 @@ const TABS=[
 ['Conversazione','💬',situaciones],
 ['Ascolto','🎧',()=>pronto('Ascolto','Los ejercicios de escucha están en preparación. Mientras, puedes escuchar los diálogos.','Diálogos',situaciones)],
 ['Scrittura','✍️',()=>pronto('Scrittura','Aquí escribirás y podrás copiar tu texto para que Claude lo corrija. Llega en la fase 5.')],
-['Ripasso','🔁',()=>pronto('Ripasso','El repaso inteligente llega en la fase 4.','Lo básico y test final',basico)],
-['Progressi','📊',()=>{tab('Progressi');ir(()=>{racha();add('p','Nivel actual: A1');add('p','Unidades completadas: 0 de '+U.length)},inicio,'Progressi')}]];
+['Ripasso','🔁',repaso],
+['Progressi','📊',()=>{tab('Progressi');ir(()=>{racha();add('p','Nivel actual: A1');add('p','Unidades completadas: '+leer('unidades').length+' de '+U.length);add('p','Palabras guardadas: '+leer('palabras').length)},inicio,'Progressi')}]];
 const nav=el('nav');
 TABS.forEach(([n,icono,fn])=>{const b=boton('',fn);b.dataset.t=n;b.append(el('span',icono),el('small',n));nav.append(b)});
 document.body.append(nav);

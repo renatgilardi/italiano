@@ -28,3 +28,5 @@ nav button{flex:0 0 auto;min-width:4.8rem;display:flex;flex-direction:column;ali
 nav button[aria-current="true"]{background:var(--acc);color:var(--on)}
 nav small{font-size:.7rem}
 .fiesta{bottom:calc(5.5rem + env(safe-area-inset-bottom));z-index:2}
+textarea{display:block;width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:.6rem;padding:.7rem;margin-bottom:.6rem}
+span{cursor:pointer}
