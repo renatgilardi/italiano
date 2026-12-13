@@ -1,0 +1,3 @@
+// The 30-unit course. Units 1-15 are A1, 16-30 are A2.
+const U=["Presentarsi","La famiglia","La vita quotidiana","La casa","Il cibo","Al ristorante","La città","Fare shopping","Il tempo libero","La scuola e il lavoro","Gli amici","I trasporti","Il tempo atmosferico","Le vacanze","Ripasso A1","Raccontare il passato","I viaggi","La salute","Le esperienze personali","La tecnologia","Le relazioni","La cucina","La vita in città","I progetti futuri","Il mondo del lavoro","I problemi quotidiani","Le tradizioni italiane","L’ambiente","Opinioni e preferenze","Ripasso A2"]
+.map((titulo,i)=>({id:'u'+(i+1),n:i+1,nivel:i<15?'A1':'A2',titulo}));

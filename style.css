@@ -21,3 +21,10 @@ button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:
 .mascota{display:block;width:7rem;margin:0 auto;border-radius:1.6rem}
 .fiesta{position:fixed;left:1rem;right:1rem;bottom:calc(1rem + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:.3rem;padding:1.2rem;border-radius:1rem;border:3px solid var(--acc);box-shadow:0 8px 30px #0006}
 .fiesta img{width:9rem;border-radius:2rem}
+/* bottom navigation */
+main{padding-bottom:7rem}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;overflow-x:auto;background:var(--card);border-top:1px solid var(--line);padding:.3rem .3rem calc(.3rem + env(safe-area-inset-bottom))}
+nav button{flex:0 0 auto;min-width:4.8rem;display:flex;flex-direction:column;align-items:center;border:0;background:none;border-radius:.6rem;padding:.3rem .4rem}
+nav button[aria-current="true"]{background:var(--acc);color:var(--on)}
+nav small{font-size:.7rem}
+.fiesta{bottom:calc(5.5rem + env(safe-area-inset-bottom));z-index:2}

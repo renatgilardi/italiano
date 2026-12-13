@@ -62,16 +62,17 @@ function racha(){
   add('p',[6,5,4,3,2,1,0].map(i=>l.has(dia(antes(i)))?'🟢':'⚪').join(' '));
   add('p',(hoy?'¡Hoy ya está hecho!':'Haz un test o escucha un diálogo o texto entero para sumar hoy.')+' Récord: '+record+'.','soft');
 }
-function inicio(){ir(()=>{
+function inicio(){tab('Inicio');ir(()=>{
   const m=add('img','','mascota');m.src='mascota.svg';m.alt='Mascota de la app';
   racha();
+  puerta('Curso de italiano','Nivel A1. 30 unidades',curso);
   puerta('Lo básico','Pronombres, verbos, palabras y test',basico);
   puerta('Situaciones','Diálogos y frases de la vida real',situaciones);
   puerta('Lectura','Textos cortos con vocabulario',lectura);
   puerta('Voz','Elegir quién habla',ajustesVoz);
-  add('p','Versión 4','soft');
+  add('p','Versión 5','soft');
 },null,'Italiano')}
-function situaciones(){ir(()=>S.forEach((s,i)=>puerta(s.n,'Estándar y de la calle',()=>escena(i,0))),inicio,'Situaciones')}
+function situaciones(){tab('Conversazione');ir(()=>S.forEach((s,i)=>puerta(s.n,'Estándar y de la calle',()=>escena(i,0))),inicio,'Situaciones')}
 function escena(i,r){const s=S[i],x=s.v[r];ir(()=>{
   const f=add('div','','fila');
   ['Estándar','De la calle'].forEach((n,j)=>{const b=boton(n,()=>escena(i,j));b.setAttribute('aria-pressed',j===r);f.append(b)});
@@ -81,13 +82,13 @@ function escena(i,r){const s=S[i],x=s.v[r];ir(()=>{
   add('h2','Frases clave');x.f.forEach(a=>item(a[0],a[1],true));
   add('h2','Ojo, trampas');x.t.forEach(a=>item(a[0],a[1],true));
 },situaciones,s.n)}
-function lectura(){ir(()=>L.forEach(t=>puerta(t.n,t.it.split('.')[0]+'…',()=>texto(t))),inicio,'Lectura')}
+function lectura(){tab('Letture');ir(()=>L.forEach(t=>puerta(t.n,t.it.split('.')[0]+'…',()=>texto(t))),inicio,'Lectura')}
 function texto(t){ir(()=>{
   app.append(boton('▶ Escuchar',()=>decir(t.it.match(/[^.!?]+[.!?]*/g))));
   item(t.it,t.es,false);
   add('h2','Vocabulario clave');t.k.forEach(a=>item(a[0],a[1],true));
 },lectura,t.n)}
-function basico(){ir(()=>{
+function basico(){tab('Grammatica');ir(()=>{
   B.forEach(l=>puerta(l.n,l.f.slice(0,3).map(a=>a[0]).join(', ')+'…',()=>leccion(l)));
   puerta('Test final','10 preguntas de todo',()=>test('Test final',mezclar(B.flatMap(l=>l.q)).slice(0,10),basico));
 },inicio,'Lo básico')}
@@ -118,5 +119,27 @@ function test(titulo,preguntas,volver,i=0,aciertos=0){ir(()=>{
     app.append(b);return b;
   });
 },volver,titulo)}
+// Bottom navigation
+function curso(){ir(()=>{
+  ['A1','A2'].forEach(nv=>{
+    add('h2',nv==='A1'?'A1: Fondamenti':'A2: Comunicazione');
+    U.filter(u=>u.nivel===nv).forEach(u=>puerta(u.n+'. '+u.titulo,'En preparación',()=>ir(()=>add('p','Esta unidad todavía no tiene contenido. Las primeras serán la 1, 2 y 3.'),curso,u.titulo)));
+  });
+},inicio,'Curso')}
+function pronto(nombre,texto,enlace,fn){tab(nombre);ir(()=>{add('p',texto);if(enlace)puerta(enlace,'Ya disponible',fn)},inicio,nombre)}
+const TABS=[
+['Inicio','🏠',inicio],
+['Vocabolario','🗂️',()=>pronto('Vocabolario','Las categorías de vocabulario están en preparación.','Palabras más comunes',()=>leccion(B[4]))],
+['Grammatica','📘',basico],
+['Letture','📖',lectura],
+['Conversazione','💬',situaciones],
+['Ascolto','🎧',()=>pronto('Ascolto','Los ejercicios de escucha están en preparación. Mientras, puedes escuchar los diálogos.','Diálogos',situaciones)],
+['Scrittura','✍️',()=>pronto('Scrittura','Aquí escribirás y podrás copiar tu texto para que Claude lo corrija. Llega en la fase 5.')],
+['Ripasso','🔁',()=>pronto('Ripasso','El repaso inteligente llega en la fase 4.','Lo básico y test final',basico)],
+['Progressi','📊',()=>{tab('Progressi');ir(()=>{racha();add('p','Nivel actual: A1');add('p','Unidades completadas: 0 de '+U.length)},inicio,'Progressi')}]];
+const nav=el('nav');
+TABS.forEach(([n,icono,fn])=>{const b=boton('',fn);b.dataset.t=n;b.append(el('span',icono),el('small',n));nav.append(b)});
+document.body.append(nav);
+function tab(n){for(const b of nav.children){const si=b.dataset.t===n;b.setAttribute('aria-current',si);if(si)b.scrollIntoView({inline:'nearest',block:'nearest'})}}
 if(voz)voz.getVoices();
 inicio();
