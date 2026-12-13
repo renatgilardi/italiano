@@ -1,16 +1,28 @@
 const app=document.getElementById('app'),voz=window.speechSynthesis;
 let turno=0;
+// Italian voices without Apple's robotic ones
+const ROBOT=/eloquence|eddy|flo\b|grandma|grandpa|nonn|reed|rocko|sandy|shelley/i;
+const voces=()=>voz?voz.getVoices().filter(v=>v.lang.toLowerCase().startsWith('it')&&!ROBOT.test(v.name+' '+v.voiceURI)):[];
+function elegida(){
+  let g;try{g=localStorage.getItem('voz')}catch(e){}
+  const l=voces();return l.find(v=>v.voiceURI===g)||l.find(v=>/alice/i.test(v.name))||l[0];
+}
+function ajustesVoz(){ir(()=>{
+  const l=voces(),actual=elegida();
+  add('p',l.length?'Toca una voz para probarla y guardarla. Alice es de mujer y Luca de hombre.':'No aparece ninguna voz italiana. Cierra la app, vuelve a abrirla y entra aquí otra vez.','soft');
+  l.forEach(v=>{const b=boton(v.name,()=>{try{localStorage.setItem('voz',v.voiceURI)}catch(e){}ajustesVoz();decir(['Ciao, come stai? Andiamo a prendere un caffè.'])},'puerta');b.setAttribute('aria-pressed',v===actual);app.append(b)});
+},inicio,'Voz')}
 function parar(){turno++;if(voz)voz.cancel()}
 function decir(lista){
   parar();
   if(voz&&lista.length>1)marcar();
   if(!voz){alert('Este navegador no puede leer en voz alta.');return}
-  const t=turno,v=voz.getVoices().find(x=>x.lang.toLowerCase().startsWith('it'));
+  const t=turno,v=elegida();
   let i=0;
   (function sig(){
     if(t!==turno||i>=lista.length)return;
     const u=new SpeechSynthesisUtterance(lista[i++]);
-    u.lang='it-IT';if(v)u.voice=v;u.rate=.85;u.onend=sig;voz.speak(u);
+    u.lang='it-IT';if(v)u.voice=v;u.rate=.95;u.onend=sig;voz.speak(u);
   })();
 }
 function el(tag,texto,cls){const e=document.createElement(tag);if(texto)e.textContent=texto;if(cls)e.className=cls;return e}
@@ -46,6 +58,8 @@ function inicio(){ir(()=>{
   puerta('Lo básico','Pronombres, verbos, palabras y test',basico);
   puerta('Situaciones','Diálogos y frases de la vida real',situaciones);
   puerta('Lectura','Textos cortos con vocabulario',lectura);
+  puerta('Voz','Elegir quién habla',ajustesVoz);
+  add('p','Versión 3','soft');
 },null,'Italiano')}
 function situaciones(){ir(()=>S.forEach((s,i)=>puerta(s.n,'Estándar y de la calle',()=>escena(i,0))),inicio,'Situaciones')}
 function escena(i,r){const s=S[i],x=s.v[r];ir(()=>{
