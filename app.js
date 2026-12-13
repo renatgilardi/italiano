@@ -7,21 +7,25 @@ function elegida(){
   let g;try{g=localStorage.getItem('voz')}catch(e){}
   const l=voces();return l.find(v=>v.voiceURI===g)||l.find(v=>/alice/i.test(v.name))||l[0];
 }
+const genero=()=>{try{return localStorage.getItem('genero')||'mujer'}catch(e){return 'mujer'}};
+const player=new Audio();
 function ajustesVoz(){ir(()=>{
-  const l=voces(),actual=elegida();
-  add('p',l.length?'Toca una voz para probarla y guardarla. Alice es de mujer y Luca de hombre.':'No aparece ninguna voz italiana. Cierra la app, vuelve a abrirla y entra aquí otra vez.','soft');
-  l.forEach(v=>{const b=boton(v.name,()=>{try{localStorage.setItem('voz',v.voiceURI)}catch(e){}ajustesVoz();decir(['Ciao, come stai? Andiamo a prendere un caffè.'])},'puerta');b.setAttribute('aria-pressed',v===actual);app.append(b)});
+  add('p','Toca una voz para probarla y guardarla.','soft');
+  [['mujer','Voz de mujer'],['hombre','Voz de hombre']].forEach(([g,n])=>{const b=boton(n,()=>{try{localStorage.setItem('genero',g)}catch(e){}ajustesVoz();decir(['Ciao, come stai? Andiamo a prendere un caffè.'])},'puerta');b.setAttribute('aria-pressed',g===genero());app.append(b)});
 },inicio,'Voz')}
-function parar(){turno++;if(voz)voz.cancel()}
+function parar(){turno++;player.pause();if(voz)voz.cancel()}
+// Recorded audio first; the phone's voice only for texts without a recording
 function decir(lista){
   parar();
-  if(voz&&lista.length>1)marcar();
-  if(!voz){alert('Este navegador no puede leer en voz alta.');return}
-  const t=turno,v=elegida();
+  const t=turno,a=(window.AUDIO||{})[genero()]||{};
   let i=0;
   (function sig(){
-    if(t!==turno||i>=lista.length)return;
-    const u=new SpeechSynthesisUtterance(lista[i++]);
+    if(t!==turno)return;
+    if(i>=lista.length){if(lista.length>1)marcar();return}
+    const x=lista[i++];
+    if(a[x]){player.onended=sig;player.src='data:audio/mpeg;base64,'+a[x];player.play().catch(()=>{});return}
+    if(!voz){alert('Este texto todavía no tiene audio.');return}
+    const u=new SpeechSynthesisUtterance(x),v=elegida();
     u.lang='it-IT';if(v)u.voice=v;u.rate=.95;u.onend=sig;voz.speak(u);
   })();
 }
@@ -43,7 +47,12 @@ function ir(fn,volver,titulo){
 const dia=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
 const antes=(n)=>{const d=new Date();d.setHours(12);d.setDate(d.getDate()-n);return d};
 function dias(){try{return JSON.parse(localStorage.getItem('dias'))||[]}catch(e){return []}}
-function marcar(){const l=dias(),h=dia(antes(0));if(!l.includes(h))try{localStorage.setItem('dias',JSON.stringify([...l,h]))}catch(e){}}
+function marcar(){const l=dias(),h=dia(antes(0));if(l.includes(h))return;try{localStorage.setItem('dias',JSON.stringify([...l,h]))}catch(e){return}celebrar()}
+function celebrar(){
+  let n=0;const l=new Set(dias());while(l.has(dia(antes(n))))n++;
+  const c=boton('',()=>c.remove(),'fiesta'),img=el('img');img.src='mascota.svg';img.alt='';
+  c.append(img,el('b','🔥 ¡Racha de '+n+(n===1?' día!':' días!')),el('span','Bravissimo! Toca para seguir.'));document.body.append(c);
+}
 function racha(){
   const l=new Set(dias()),hoy=l.has(dia(antes(0)));
   let n=0;for(let i=hoy?0:1;l.has(dia(antes(i)));i++)n++;
@@ -54,12 +63,13 @@ function racha(){
   add('p',(hoy?'¡Hoy ya está hecho!':'Haz un test o escucha un diálogo o texto entero para sumar hoy.')+' Récord: '+record+'.','soft');
 }
 function inicio(){ir(()=>{
+  const m=add('img','','mascota');m.src='mascota.svg';m.alt='Mascota de la app';
   racha();
   puerta('Lo básico','Pronombres, verbos, palabras y test',basico);
   puerta('Situaciones','Diálogos y frases de la vida real',situaciones);
   puerta('Lectura','Textos cortos con vocabulario',lectura);
   puerta('Voz','Elegir quién habla',ajustesVoz);
-  add('p','Versión 3','soft');
+  add('p','Versión 4','soft');
 },null,'Italiano')}
 function situaciones(){ir(()=>S.forEach((s,i)=>puerta(s.n,'Estándar y de la calle',()=>escena(i,0))),inicio,'Situaciones')}
 function escena(i,r){const s=S[i],x=s.v[r];ir(()=>{

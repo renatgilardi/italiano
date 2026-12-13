@@ -18,3 +18,6 @@ button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:
 .item{display:flex;gap:.8rem;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:.4rem;padding:.8rem;margin:.6rem 0}
 .item div{flex:1}
 .item button{background:var(--acc);border-color:var(--acc);color:var(--on);width:3rem;height:3rem;padding:0;border-radius:50%}
+.mascota{display:block;width:7rem;margin:0 auto;border-radius:1.6rem}
+.fiesta{position:fixed;left:1rem;right:1rem;bottom:calc(1rem + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:.3rem;padding:1.2rem;border-radius:1rem;border:3px solid var(--acc);box-shadow:0 8px 30px #0006}
+.fiesta img{width:9rem;border-radius:2rem}
