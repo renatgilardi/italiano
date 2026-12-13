@@ -3,6 +3,7 @@ let turno=0;
 function parar(){turno++;if(voz)voz.cancel()}
 function decir(lista){
   parar();
+  if(voz&&lista.length>1)marcar();
   if(!voz){alert('Este navegador no puede leer en voz alta.');return}
   const t=turno,v=voz.getVoices().find(x=>x.lang.toLowerCase().startsWith('it'));
   let i=0;
@@ -26,7 +27,22 @@ function ir(fn,volver,titulo){
   if(volver)app.append(boton('‹ Volver',volver));
   add('h1',titulo);fn();scrollTo(0,0);
 }
+// Racha: days with a finished test or a whole dialogue/text listened to (saved on this phone)
+const dia=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+const antes=(n)=>{const d=new Date();d.setHours(12);d.setDate(d.getDate()-n);return d};
+function dias(){try{return JSON.parse(localStorage.getItem('dias'))||[]}catch(e){return []}}
+function marcar(){const l=dias(),h=dia(antes(0));if(!l.includes(h))try{localStorage.setItem('dias',JSON.stringify([...l,h]))}catch(e){}}
+function racha(){
+  const l=new Set(dias()),hoy=l.has(dia(antes(0)));
+  let n=0;for(let i=hoy?0:1;l.has(dia(antes(i)));i++)n++;
+  let record=0,seguidos=0;
+  for(let i=730;i>=0;i--){seguidos=l.has(dia(antes(i)))?seguidos+1:0;record=Math.max(record,seguidos)}
+  add('h2','🔥 Racha: '+n+(n===1?' día':' días'));
+  add('p',[6,5,4,3,2,1,0].map(i=>l.has(dia(antes(i)))?'🟢':'⚪').join(' '));
+  add('p',(hoy?'¡Hoy ya está hecho!':'Haz un test o escucha un diálogo o texto entero para sumar hoy.')+' Récord: '+record+'.','soft');
+}
 function inicio(){ir(()=>{
+  racha();
   puerta('Lo básico','Pronombres, verbos, palabras y test',basico);
   puerta('Situaciones','Diálogos y frases de la vida real',situaciones);
   puerta('Lectura','Textos cortos con vocabulario',lectura);
@@ -59,6 +75,7 @@ function leccion(l){ir(()=>{
 function mezclar(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function test(titulo,preguntas,volver,i=0,aciertos=0){ir(()=>{
   if(i===preguntas.length){
+    marcar();
     add('h2','Has acertado '+aciertos+' de '+i);
     app.append(boton('Repetir',()=>test(titulo,mezclar(preguntas),volver)));return;
   }
