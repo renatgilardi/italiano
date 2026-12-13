@@ -27,6 +27,7 @@ function ir(fn,volver,titulo){
   add('h1',titulo);fn();scrollTo(0,0);
 }
 function inicio(){ir(()=>{
+  puerta('Lo básico','Pronombres, verbos, palabras y test',basico);
   puerta('Situaciones','Diálogos y frases de la vida real',situaciones);
   puerta('Lectura','Textos cortos con vocabulario',lectura);
 },null,'Italiano')}
@@ -46,5 +47,35 @@ function texto(t){ir(()=>{
   item(t.it,t.es,false);
   add('h2','Vocabulario clave');t.k.forEach(a=>item(a[0],a[1],true));
 },lectura,t.n)}
+function basico(){ir(()=>{
+  B.forEach(l=>puerta(l.n,l.f.slice(0,3).map(a=>a[0]).join(', ')+'…',()=>leccion(l)));
+  puerta('Test final','10 preguntas de todo',()=>test('Test final',mezclar(B.flatMap(l=>l.q)).slice(0,10),basico));
+},inicio,'Lo básico')}
+function leccion(l){ir(()=>{
+  add('p',l.nota,'soft');
+  app.append(boton('Hacer el test',()=>test(l.n,mezclar(l.q),()=>leccion(l))));
+  add('h2','Aprende');l.f.forEach(a=>item(a[0],a[1],true));
+},basico,l.n)}
+function mezclar(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function test(titulo,preguntas,volver,i=0,aciertos=0){ir(()=>{
+  if(i===preguntas.length){
+    add('h2','Has acertado '+aciertos+' de '+i);
+    app.append(boton('Repetir',()=>test(titulo,mezclar(preguntas),volver)));return;
+  }
+  const [pregunta,buena,...malas]=preguntas[i];
+  add('p',(i+1)+' de '+preguntas.length,'soft');add('h2',pregunta);
+  let ok=null;
+  const botones=mezclar([buena,...malas]).map(o=>{
+    const b=boton(o,()=>{
+      if(ok!==null)return;
+      ok=o===buena;
+      botones.forEach(x=>{if(x.textContent===buena)x.textContent='✓ '+buena});
+      if(!ok)b.textContent='✗ '+o;
+      add('p',ok?'¡Muy bien!':'La respuesta es: '+buena);
+      app.append(boton('Siguiente',()=>test(titulo,preguntas,volver,i+1,aciertos+(ok?1:0))));
+    },'puerta');
+    app.append(b);return b;
+  });
+},volver,titulo)}
 if(voz)voz.getVoices();
 inicio();

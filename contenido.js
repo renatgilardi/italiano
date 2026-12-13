@@ -25,3 +25,24 @@ t:[["guarda","Como «mira», para empezar a explicar."],["ci sei","Aquí es «ll
 const L=[
 {n:"La mia mattina",it:"Mi sveglio alle sette. Faccio colazione con caffè e biscotti. Poi esco e prendo l’autobus.",es:"Me despierto a las siete. Desayuno café y galletas. Luego salgo y cojo el autobús.",k:[["mi sveglio","me despierto"],["faccio colazione","desayuno"],["esco","salgo"]]},
 {n:"La domenica",it:"La domenica pranzo con la mia famiglia. Mia madre prepara la pasta. Dopo facciamo una passeggiata.",es:"Los domingos como con mi familia. Mi madre prepara pasta. Después damos un paseo.",k:[["pranzo","como (al mediodía)"],["prepara","prepara"],["una passeggiata","un paseo"]]}];
+
+// Lo básico. f = [italiano, español]; q = [pregunta, correcta, mala, mala]
+const B=[
+{n:"Pronombres",nota:"Como en español, el pronombre se suele omitir. «Lei» con mayúscula es «usted».",
+f:[["io","yo"],["tu","tú"],["lui","él"],["lei","ella / usted"],["noi","nosotros"],["voi","vosotros / ustedes"],["loro","ellos / ellas"]],
+q:[["¿Cómo se dice «yo»?","io","tu","lui"],["«noi» significa…","nosotros","vosotros","no"],["Para tratar de usted a alguien usas…","Lei","Tu","Voi"],["«loro» significa…","ellos","un loro","vosotros"]]},
+{n:"Essere (ser y estar)",nota:"«Essere» sirve casi siempre para ser y estar. Para «¿cómo estás?» se usa «stare»: come stai?",
+f:[["io sono","yo soy / estoy"],["tu sei","tú eres / estás"],["lui è, lei è","él es, ella es"],["noi siamo","nosotros somos"],["voi siete","vosotros sois"],["loro sono","ellos son"]],
+q:[["Io ___ spagnolo.","sono","sei","è"],["Tu ___ stanca?","sei","siete","sono"],["Mia madre ___ a casa.","è","e","sei"],["Noi ___ di Alicante.","siamo","siete","sono"],["Voi ___ pronti?","siete","sei","siamo"]]},
+{n:"Avere (tener)",nota:"La «h» no suena. La edad, el hambre y la sed van con «avere», como en español con «tener».",
+f:[["io ho","yo tengo"],["tu hai","tú tienes"],["lui ha, lei ha","él tiene, ella tiene"],["noi abbiamo","nosotros tenemos"],["voi avete","vosotros tenéis"],["loro hanno","ellos tienen"]],
+q:[["Io ___ fame.","ho","sono","ha"],["Tu ___ un cane?","hai","ha","ho"],["Noi ___ sete.","abbiamo","avete","siamo"],["Loro ___ due figli.","hanno","anno","ha"]]},
+{n:"Artículos",nota:"«lo» y «gli» van delante de z, de s + consonante y de algunos otros grupos. «gli» también va delante de vocal.",
+f:[["il libro","el libro"],["lo zaino","la mochila"],["la casa","la casa"],["l’acqua","el agua"],["i libri","los libros"],["gli amici","los amigos"],["le case","las casas"]],
+q:[["___ ragazzo","il","lo","la"],["___ studente","lo","il","la"],["___ amici","gli","i","le"],["___ pizze","le","la","i"]]},
+{n:"Palabras más comunes",nota:"Saludos y palabras para sobrevivir el primer día.",
+f:[["ciao","hola / adiós"],["buongiorno","buenos días"],["grazie","gracias"],["prego","de nada"],["sì, no","sí, no"],["scusa","perdona"],["oggi","hoy"],["domani","mañana"],["ieri","ayer"],["acqua","agua"],["casa","casa"],["mangiare","comer"],["andare","ir"],["fare","hacer"],["volere","querer"]],
+q:[["«prego» significa…","de nada","pregunto","rezo"],["¿Cómo se dice «mañana» (el día siguiente)?","domani","oggi","ieri"],["«mangiare» significa…","comer","manchar","mandar"],["«fare» significa…","hacer","faro","ir"]]},
+{n:"Números y preguntas",nota:"Con estas palabras ya puedes preguntar casi todo.",
+f:[["uno, due, tre, quattro, cinque","1, 2, 3, 4, 5"],["sei, sette, otto, nove, dieci","6, 7, 8, 9, 10"],["chi?","¿quién?"],["che cosa?","¿qué?"],["dove?","¿dónde?"],["quando?","¿cuándo?"],["perché?","¿por qué? / porque"],["quanto?","¿cuánto?"]],
+q:[["«sette» es…","7","6","8"],["¿Cómo se dice «cuatro»?","quattro","cuatro","cinque"],["«dove?» significa…","¿dónde?","¿de quién?","¿cuándo?"],["«chi?» significa…","¿quién?","¿qué?","¿sí?"]]}];
