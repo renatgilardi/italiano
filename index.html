@@ -6,24 +6,28 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Italiano">
 <title>Italiano</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;600&display=swap">
 <style>
-:root{color-scheme:light;--bg:#f5f7f6;--card:#fff;--ink:#1e2b29;--soft:#5a6b67;--line:#d9e2df;--acc:#2f6b5e;--on:#fff}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#121a19;--card:#1b2624;--ink:#e8efed;--soft:#a3b5b0;--line:#30403d;--acc:#8fcbbd;--on:#10201c}}
+:root{color-scheme:light;--bg:#f3eee4;--card:#fffdf8;--ink:#2d1b14;--soft:#735d52;--line:#d8c9b4;--acc:#1f5c45;--on:#fff;--toldo:#a92f27}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#1b120f;--card:#2a1d18;--ink:#f5ece0;--soft:#c2ab9d;--line:#4b372e;--acc:#8ac7a8;--on:#14261d;--toldo:#b8433a}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:1.15rem/1.55 system-ui,sans-serif;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
-main{max-width:36rem;margin:auto;padding:1.5rem 1.1rem 3rem}
-h1{font-size:1.9rem;margin:.5rem 0 1rem;line-height:1.2}
-h2{font-size:1.2rem;margin:2rem 0 .5rem}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.15rem/1.55 Figtree,system-ui,sans-serif;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+main{max-width:36rem;margin:auto;padding:0 1.1rem 3rem}
+/* café awning */
+main::before{content:"";display:block;height:2.4rem;margin:0 -1.1rem 1.2rem;background:repeating-linear-gradient(90deg,var(--toldo) 0 2rem,#fffaf0 2rem 4rem);-webkit-mask:radial-gradient(1rem at 50% 0,#000 98%,#0000) 0 100%/2rem 1rem repeat-x,linear-gradient(#000 0 0) top/100% calc(100% - 1rem) no-repeat;mask:radial-gradient(1rem at 50% 0,#000 98%,#0000) 0 100%/2rem 1rem repeat-x,linear-gradient(#000 0 0) top/100% calc(100% - 1rem) no-repeat}
+/* street name plaque */
+h1{font:400 1.8rem/1.25 Marcellus,Georgia,serif;text-align:center;background:#f8f5ee;color:#24201d;border:3px double #6d6258;border-radius:.3rem;padding:.9rem;margin:1rem 0 1.5rem;box-shadow:0 3px 0 var(--line)}
+h2{font:400 1.45rem Marcellus,Georgia,serif;color:var(--acc);margin:2rem 0 .5rem;border-bottom:2px solid var(--line)}
 p{margin:0}.soft{color:var(--soft)}
-button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:.7rem;padding:.6rem .9rem;cursor:pointer}
+button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:2rem;padding:.55rem 1rem;cursor:pointer}
 button:focus-visible{outline:3px solid var(--acc)}
 button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--on)}
-.puerta{display:block;width:100%;text-align:left;margin:.7rem 0;padding:1.1rem}
-.puerta b{display:block}
+.puerta{display:block;width:100%;text-align:left;margin:.9rem 0;padding:1.2rem;border-radius:.4rem;border-left:.6rem solid var(--acc);box-shadow:0 3px 0 var(--line)}
+.puerta b{display:block;font:400 1.4rem Marcellus,Georgia,serif}
 .fila{display:flex;flex-wrap:wrap;gap:.5rem;margin:.5rem 0 1rem}
-.item{display:flex;gap:.8rem;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:.8rem;padding:.8rem;margin:.6rem 0}
+.item{display:flex;gap:.8rem;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:.4rem;padding:.8rem;margin:.6rem 0}
 .item div{flex:1}
-.item button{color:var(--acc);min-width:3rem;min-height:3rem}
+.item button{background:var(--acc);border-color:var(--acc);color:var(--on);width:3rem;height:3rem;padding:0;border-radius:50%}
 </style>
 </head>
 <body>
